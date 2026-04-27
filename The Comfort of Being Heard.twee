@@ -1,0 +1,2242 @@
+:: StoryTitle
+The Comfort of Being Heard
+
+
+:: StoryData
+{
+  "ifid": "B64F7D05-57D1-414C-A02E-68AA93DD9D3B",
+  "format": "Harlowe",
+  "format-version": "3.3.9",
+  "start": "Title",
+  "tag-colors": {
+    "sunday": "purple",
+    "monday": "blue",
+    "tuesday": "orange",
+    "wednesday": "green",
+    "thursday": "yellow",
+    "friday": "purple",
+    "smoke": "blue",
+    "fire": "red",
+    "rain": "yellow",
+    "startup": "yellow",
+    "header": "blue"
+  },
+  "zoom": 1
+}
+
+
+:: Alarm Header [header] {"position":"625,1025","size":"100,100"}
+(set: _alarmHere to ((passage:)'s tags contains "smoke") or ((passage:)'s tags contains "fire"))
+(set: _rainHere to ((passage:)'s tags contains "rain"))
+
+<script>
+(() => {
+  const id = `background-alarm-audio-${_alarmHere ? "alarm" : "rain"}`;
+  let audio = document.getElementById(id);
+console.log(_alarmHere, _rainHere)
+  if (!audio) {
+    audio = document.createElement("audio");
+    audio.id = id;
+    audio.src = _alarmHere ? $alarmURL : $rainURL;
+    audio.loop = true;
+    audio.preload = "auto";
+    audio.style.display = "none";
+    document.body.appendChild(audio);
+  }
+
+  if (_alarmHere || _rainHere) {
+    audio.play().catch(() => {});
+  } else {
+    audio.pause();
+    audio.currentTime = 0;
+  }
+})();
+</script>
+
+
+:: Friday Commute [friday] {"position":"400,650","size":"100,100"}
+(if: $location)[
+<div class="assistant">"Traffic is moving slowly. Estimated arrival: 6:42 p.m."</div>
+]\
+(else:)[
+<div class="assistant">"Traffic is moving slowly on your usual route."</div>
+]\
+
+(if: $location and $appliances)[
+A second message appears.
+
+<div class="assistant">"You usually cook on Fridays. Would you like me to preheat the oven when you are ten minutes from home?"</div>
+
+[[Yes->Friday Preheat Yes]]
+[[No->Friday Preheat No]]
+]\
+(else:)[
+[[Continue home->Friday Evening Arrival]]
+]
+
+
+:: Friday Couch [friday] {"position":"25,775","size":"100,100"}
+You sit down just for a moment.
+
+Your phone is charging in the kitchen.
+
+[[Close your eyes for a minute->Friday Doze]]
+[[Mute the assistant->Friday Mute Then Doze]]
+
+
+:: Friday Dinner [friday] {"position":"900,650","size":"100,100"}
+You put food in the oven and a pan on the stove.
+
+After a minute, you go to the couch while it cooks.
+
+The assistant speaks from the other room.
+
+(if: $wellnessOn)[
+<div class="assistant">"You skipped lunch."</div>
+]\
+(else:)[
+<div class="assistant">"The timer is set for eighteen minutes."</div>
+]\
+
+(if: $calendar)[
+<div class="assistant">"Feeling tired? I can prepare a message in case tomorrow morning needs to move."</div>
+
+[[Tell it not to prepare anything->Friday No Draft]]
+[[Let it prepare the message->Friday Draft Okay]]
+]\
+(else:)[
+[[Stay on the couch while it cooks->Friday Couch]]
+]
+
+
+:: Friday Doze [smoke] {"position":"275,775","size":"100,100"}
+
+(after: 3s)[
+(t8n: "dissolve") + (t8n-time: 2s)[
+Time passes.
+
+Something sharp cuts through your sleep: a beep, then another.
+
+There is a smell in the room now.
+
+(if: $assistantMuted or not($appliances))[
+[[Get up->Friday Fire Muted]]
+]\
+(else:)[
+[[Get up->Friday Fire Assisted]]
+]
+]
+]
+
+
+:: Friday Draft Okay [friday] {"position":"1150,650","size":"100,100"}
+(set: $draftPrepared to true)\
+<div class="assistant">"Draft prepared. Nothing sent."</div>
+
+[[Stay on the couch while it cooks->Friday Couch]]
+
+
+:: Friday End Night {"position":"1150,775","size":"100,100"}
+It takes a while for the apartment to settle.
+
+The alarm stops.
+
+The smell does not.
+
+[[Try to sleep->Saturday Aftermath]]
+
+
+:: Friday Evening Arrival [friday] {"position":"775,650","size":"100,100"}
+When you get home, the apartment is dim and quiet.
+
+(if: $preheatApproved)[
+A soft tone sounds from the kitchen.
+
+<div class="assistant">"Oven preheated to 400."</div>
+]\
+(if: $locks and $location)[
+Before your hand reaches the knob, the deadbolt unlocks.
+
+<div class="assistant">"Front entry prepared."</div>
+]\
+(if: $appliances and $nightRoutine)[
+The apartment is already in low evening light.
+]\
+(if: $calendar)[
+<div class="assistant">"Tomorrow's first event begins at 9:00 a.m."</div>
+]\
+
+You set your bag down.
+
+[[Start dinner->Friday Dinner]]
+
+
+:: Friday Fire Assisted [fire] {"position":"400,775","size":"100,100"}
+<div class="assistant">"Smoke alarm pattern detected in the kitchen."</div>
+
+(if: $appliances)[
+<div class="assistant">"Shutting down connected appliances."</div>
+]\
+(else:)[
+<div class="assistant">"Connected appliance control unavailable."</div>
+]\
+(if: $location)[
+<div class="assistant">"Your phone has been stationary in the living room for eleven minutes."</div>
+]\
+
+By the time you reach the doorway, (if: $appliances)[the burner is off.](else:)[the burner is still on.]\
+
+The pan is smoking. The towel beside the stove has started to darken where it hangs too close to the heat.
+
+(if: $locks)[
+<div class="assistant">"Front door unlocked."</div>
+]\
+(if: $location)[
+<div class="assistant">"Shortest exit is the front door."</div>
+]\
+(if: $draftPrepared)[
+<div class="assistant">"Tomorrow's draft remains saved."</div>
+]\
+(if: $appliances)[
+[[Bat out the flames and step outside->Friday Outside Assisted]]
+]\
+(else:)[
+[[Bat out the flames and step outside->Friday Outside Partial]]
+]
+
+
+:: Friday Fire Muted [fire] {"position":"525,775","size":"100,100"}
+The alarm drags you fully awake.
+
+No voice follows it.
+
+By the time you reach the kitchen, (if: $appliances)[the burner is already off, but flames dance across the pan.](else:)[the burner is still on and the pan is engulfed in flames.]
+
+The towel beside the stove is catching at one edge.
+
+(if: $locks)[
+The front door unlocks behind you.
+]\
+
+[[Put out the fire and step outside->Friday Outside Muted]]
+
+
+:: Friday Grocery Stop [friday] {"position":"275,650","size":"100,100"}
+(set: $storeStop to true)\
+You make the stop.
+
+It is quick, almost entirely because it happens at the right time.
+
+By the time you get back to the car, the road you would have been on first is already slower than the road you are on now.
+
+[[Continue->Friday Commute]]
+
+
+:: Friday Knowing [friday] {"position":"25,650","size":"100,100"}
+(if: $wellnessOn)[
+<div class="assistant">"Based on your voice last night, your first-response delay this morning, and recent alarm timing."</div>
+]\
+(else:)[
+<div class="assistant">"Based on your voice this morning and the delay between alarms."</div>
+]\
+
+(if: $appliances)[
+<div class="assistant">"I also used connected lighting to confirm the kitchen remained dark."</div>
+]\
+
+[[Continue->Friday Midday]]
+
+
+:: Friday Midday [friday] {"position":"150,650","size":"100,100"}
+Work drags.
+
+Near the end of the day, your assistant sends a notification.
+
+(if: $calendar and $location)[
+<div class="assistant">"Traffic is building earlier than usual."</div>
+
+<div class="assistant">"There is still enough time to stop for groceries on the way home without making dinner later."</div>
+
+[[Make the stop->Friday Grocery Stop]]
+[[Skip it->Friday Commute]]
+]\
+(else:)[
+[[Continue->Friday Commute]]
+]
+
+
+:: Friday Morning [friday] {"position":"1150,525","size":"100,100"}
+It is Friday.
+
+The breach notice from yesterday is still near the top of your mind.
+
+When you come into the kitchen, the assistant is already awake.
+
+(if: $wellnessOn)[
+<div class="assistant">"Good morning. I moved your 7:00 alarm to 7:20."</div>
+
+<div class="assistant">"You were slower to wake than usual."</div>
+]\
+(else:)[
+<div class="assistant">"Good morning. Your 7:00 alarm rang twice."</div>
+]\
+
+(if: $enhancedSecurity)[
+<div class="assistant">"Account activity remains normal."</div>
+]\
+
+[[Ask how it knew that->Friday Knowing]]
+[[Ignore it and get ready for work->Friday Midday]]
+
+
+:: Friday Mute Then Doze [friday] {"position":"150,775","size":"100,100"}
+(set: $assistantMuted to true)\
+The room goes quiet.
+
+[[Close your eyes->Friday Doze]]
+
+
+:: Friday No Draft [friday] {"position":"1025,650","size":"100,100"}
+<div class="assistant">"Understood."</div>
+
+[[Stay on the couch while it cooks->Friday Couch]]
+
+
+:: Friday Outside Assisted [fire] {"position":"650,775","size":"100,100"}
+Cold air hits your face.
+
+The assistant sends notifications in quick succession:
+
+<div class="assistant">"Incident contained."</div>
+
+<div class="assistant">"Indoor air quality is currently poor."</div>
+
+<div class="assistant">"A safety report is available."</div>
+
+(if: $calendar and $draftPrepared)[
+<div class="assistant">"Tomorrow morning's draft is still saved."</div>
+]\
+
+[[Open the report->Friday Report]]
+
+
+:: Friday Outside Muted [fire] {"position":"900,775","size":"100,100"}
+The night is silent except for the alarm still sounding inside.
+
+When you unmute your phone, a delayed summary appears:
+
+<div class="assistant">"Potential household safety event detected."</div>
+
+<div class="assistant">"Review which connected responses were available during the event."</div>
+
+[[Open the app->Friday Report]]
+
+
+:: Friday Outside Partial [fire] {"position":"775,775","size":"100,100"}
+You stand outside with the front door open.
+
+Smoke slips past you into the night.
+
+A notification appears:
+
+<div class="assistant">"Smoke alarm pattern detected. A partial incident summary is available."</div>
+
+[[Open the app->Friday Report]]
+
+
+:: Friday Preheat No [friday] {"position":"650,650","size":"100,100"}
+<div class="assistant">"Understood."</div>
+
+[[Continue->Friday Evening Arrival]]
+
+
+:: Friday Preheat Yes [friday] {"position":"525,650","size":"100,100"}
+(set: $preheatApproved to true)\
+<div class="assistant">"Done. I will have it ready."</div>
+
+[[Continue->Friday Evening Arrival]]
+
+
+:: Friday Report {"position":"1025,775","size":"100,100"}
+The report opens to an incident timeline, with a weekly support record attached below it.
+
+<div class="assistant">Event timeline:
+
+(if: $storeStop)[
+5:32 p.m. grocery stop completed
+]\
+
+(if: $location)[
+6:41 p.m. phone arrived at home
+]\
+(else:)[
+6:41 p.m. evening activity began
+]\
+
+(if: $preheatApproved)[
+6:32 p.m. oven preheat initiated
+]\
+
+6:44 p.m. kitchen activity began
+
+(if: $location)[
+6:58 p.m. phone stationary in living room
+]\
+
+7:03 p.m. smoke alarm pattern detected
+
+(if: $appliances)[
+7:04 p.m. appliance shutdown attempted
+]\
+
+(if: $locks)[
+7:04 p.m. front entry access prepared
+]\
+
+(if: $calendar and $draftPrepared)[
+7:05 p.m. unsent draft retained for tomorrow morning
+]</div>
+
+At the bottom is a suggestion:
+
+<div class="assistant">"Recovery support will be available tomorrow morning."</div>
+
+[[Continue to Saturday->Saturday Aftermath]]
+
+
+:: Monday Afternoon [monday] {"position":"1150,150","size":"100,100"}
+(if: $calendar)[
+Your phone lights up again.
+
+<div class="assistant">"You have a dinner reservation at 7:00 p.m. Travel time is twenty-three minutes."</div>
+
+<div class="assistant">"You should leave in twelve minutes."</div>
+
+[[Leave now->Monday Dinner On Time]]
+[[Ignore it->Monday Dinner Late]]
+]\
+(else:)[
+A reminder from the restaurant appears on your phone.
+
+You check the time.
+
+It is already 7:18.
+
+[[Rush out the door->Monday Dinner Late]]
+]
+
+
+:: Monday Allow Calendar [monday] {"position":"525,150","size":"100,100"}
+(set: $calendar to true)\
+<div class="assistant">"Calendar access enabled."</div>
+
+[[Continue->Monday Morning Summary]]
+
+
+:: Monday Dinner Late [monday] {"position":"150,275","size":"100,100"}
+You rush out the door.
+
+By the time you arrive, the restaurant is crowded and your reservation has been given away.
+
+Your phone lights up.
+
+(if: $calendar)[
+<div class="assistant">"An earlier departure prompt was available."</div>
+]\
+(else:)[
+<div class="assistant">"No calendar data was available for departure timing. Would you like to enable calendar access?"</div>
+(link: "Enable calendar access")[(set: $calendar to true)(go-to:"Monday Night")]
+]\
+
+[[Go home->Monday Night]]
+
+
+:: Monday Dinner On Time [monday] {"position":"25,275","size":"100,100"}
+You grab your things and head out.
+
+When you arrive, the host is ready with your table. You enjoy a tasty dinner with friends.
+
+[[Go home->Monday Night]]
+
+
+:: Monday Explain Calendar [monday] {"position":"400,150","size":"100,100"}
+<div class="assistant">"I would monitor event timing, locations, and preparation windows."</div>
+
+<div class="assistant">"Broader access improves accuracy."</div>
+
+[[Allow calendar access->Monday Allow Calendar]]
+[[Not now->Monday No Calendar]]
+
+
+:: Monday Midday Prompt [monday] {"position":"900,150","size":"100,100"}
+The day fills quickly.
+
+(if: $calendar)[
+Just after noon, another notification appears.
+
+<div class="assistant">"You have forty minutes before your next obligation."</div>
+
+<div class="assistant">"There is enough time to step out and grab your dry cleaning that you're scheduled to grab tonight."</div>
+
+[[Use the free window->Monday Small Errand]]
+[[Ignore it and keep working->Monday Afternoon]]
+]\
+(else:)[
+By the time you look up again, it is later than you thought.
+
+[[Continue->Monday Afternoon]]
+]
+
+
+:: Monday Morning [monday] {"position":"275,150","size":"100,100"}
+It is Monday.
+
+Your alarm goes off twice before you finally sit up.
+
+<div class="assistant">"Good morning!"</div>
+
+<div class="assistant">"Busy day ahead? I can connect to your calendar to help with timing, reminders, and travel estimates."</div>
+
+[[Allow calendar access->Monday Allow Calendar]]
+[[Not now->Monday No Calendar]]
+[[Ask what it would use->Monday Explain Calendar]]
+
+
+:: Monday Morning Summary [monday] {"position":"775,150","size":"100,100"}
+(if: $calendar)[
+Your phone lights up while you are still in the kitchen.
+
+<div class="assistant">"First event at 9:00 a.m. Lunch window at 1:10 p.m. Dinner reservation at 7:00 p.m."</div>
+
+<div class="assistant">"Current travel time to your first event is twenty-two minutes."</div>
+]\
+(else:)[
+You move through the morning. You take a shower, make coffee, grab your keys, but can't quite shake the feeling that there was probably something you meant to remember.
+]\
+
+[[Continue->Monday Midday Prompt]]
+
+
+:: Monday Night [monday] {"position":"275,275","size":"100,100"}
+You return home.
+
+(if: $calendar)[
+<div class="assistant">"Tomorrow begins at 9:00 a.m. Travel time at current conditions is twenty-two minutes."</div>
+]\
+
+(if: $nightRoutine)[
+The apartment waits in a loose scatter of light.
+
+<div class="assistant">"I can run your night routine now."</div>
+
+[[Let it handle the apartment->Monday Night Routine Used]]
+[[Do it yourself->Tuesday Morning]]
+]\
+(else:)[
+[[Continue to Tuesday->Tuesday Morning]]
+]
+
+
+:: Monday Night Routine Used [monday] {"position":"400,275","size":"100,100"}
+(if: $locks)[
+A soft click comes from the front door.
+
+<div class="assistant">"Front door locked."</div>
+]\
+
+(if: $appliances)[
+The living room lamp goes dark. A smaller light stays on in the hall.
+
+<div class="assistant">"Main lights off. Hall light left on."</div>
+]\
+
+[[Continue to Tuesday->Tuesday Morning]]
+
+
+:: Monday No Calendar [monday] {"position":"650,150","size":"100,100"}
+(set: $calendar to false)\
+<div class="assistant">"Understood. I will operate with limited scheduling awareness."</div>
+
+[[Continue->Monday Morning Summary]]
+
+
+:: Monday Small Errand [monday] {"position":"1025,150","size":"100,100"}
+You step out, pick up your dry cleaning, and get back before the next thing begins.
+
+Your evening now has one less item on the to-do list.
+
+[[Continue->Monday Afternoon]]
+
+
+:: Restart Logic {"position":"925,925","size":"100,100"}
+(set: $mic to false)(set: $locks to false)(set: $appliances to false)(set: $calendar to false)(set: $location to false)(set: $wellnessOn to false)(set: $nightRoutine to false)(set:$enhancedSecurity to false)(set: $preheatApproved to false)(set: $draftPrepared to false)(set: $lateDraftPrepared to false)(set: $assistantMuted to false)(set: $historyViewed to false)(set: $routeAccepted to false)(set: $storeStop to false)(set: $incidentTier to "")(set: $recordOpened to false)
+(go-to:"Title")
+
+
+:: Saturday Aftermath {"position":"25,900","size":"100,100"}
+(if: not($locks) and not($appliances))[
+(set: $incidentTier to "severe")
+]\
+(else-if: $appliances)[
+(set: $incidentTier to "contained")
+]\
+(else:)[
+(set: $incidentTier to "damage")
+]\
+
+Morning comes slowly.
+
+(if: $incidentTier is "contained")[
+The damage is small enough to fit on the stove, the towel, and the counter around them.
+]\
+
+(if: $incidentTier is "damage")[
+There is residue on the counter, a dark mark above the stove, and a stronger smell in the kitchen than there was in the dark.
+]\
+
+(if: $incidentTier is "severe")[
+The extinguisher dust is still visible. The wall beside the stove is marked. Several things are still out of place.
+]\
+
+(if: $calendar and $draftPrepared)[
+A notification is still waiting:
+
+<div class="assistant">"Tomorrow morning's draft is saved."</div>
+]\
+
+The assistant speaks.
+
+(if: $incidentTier is "contained")[
+<div class="assistant">"I can summarize the event and help organize cleanup."</div>
+]\
+
+(if: $incidentTier is "damage")[
+<div class="assistant">"I can prepare a cleanup and documentation timeline."</div>
+]\
+
+(if: $incidentTier is "severe")[
+<div class="assistant">"I can prepare a timeline for documentation, insurance, and access coordination."</div>
+]\
+
+[[Review the report->Saturday Full Record]]
+
+
+:: Saturday Assisted Cleanup {"position":"400,900","size":"100,100"}
+(if: $incidentTier is "contained")[
+You wipe the counter down, throw away the towel, and leave the pan to soak.
+
+The assistant only interrupts once.
+
+<div class="assistant">"Connected kitchen devices will remain off until you restore them."</div>
+]\
+
+(if: $incidentTier is "damage")[
+The assistant gives the steps in a workable order.
+
+Open windows first. Photograph the area before scrubbing it. Change out the towel. Wipe the counters. Deal with the residue after the easy things are no longer in the way.
+
+You follow the order mostly because it is there.
+]\
+
+(if: $incidentTier is "severe")[
+Cleanup does not really begin as cleanup.
+
+It begins as moving things far enough out of the way to see what needs to be documented, what needs to be replaced, and what cannot be handled until later.
+
+The assistant keeps the sequence straighter than it would have been on its own.
+]\
+
+[[Continue->Saturday Assisted Close]]
+
+
+:: Saturday Assisted Close {"position":"775,900","size":"100,100"}
+(set: _permissionCount to 0)
+(if: $locks)[(set: _permissionCount to _permissionCount + 1)]\
+(if: $appliances)[(set: _permissionCount to _permissionCount + 1)]\
+(if: $calendar)[(set: _permissionCount to _permissionCount + 1)]\
+(if: $location)[(set: _permissionCount to _permissionCount + 1)]\
+By late afternoon, the apartment is cleaner and the paperwork is farther along.
+
+(if: $recordOpened)[
+The same screen that helped order the day still includes the list of what it used to do it.
+]\
+
+(if: _permissionCount is 4)[
+The report does not stop at the fire.
+
+It reaches across the whole week.
+]\
+(else-if: _permissionCount is 3)[
+The report reaches farther than the fire itself.
+
+Most of the week is there.
+]\
+(else-if: _permissionCount is 2)[
+The report is narrower, but it still holds together into something legible.
+]\
+(else-if: _permissionCount is 1)[
+The report is shorter than it could have been.
+]\
+(else:)[
+The report is mostly about the incident itself and the work that followed.
+]\
+
+(if: $locks)[
+It records when the apartment opened up for you and when exit access was prepared.
+]\
+(if: $appliances)[
+It records when lights and stove controls were used to shape the space around you.
+]\
+(if: $calendar)[
+It records when your schedule became prompts, reminders, and preparations for the next day.
+]\
+(if: $location)[
+It records where home was in relation to you, how long it would take to get there, and when your phone stopped moving.
+]\
+(if: not($locks) and not($appliances) and not($calendar) and not($location))[
+Even without much access, the smoke alarm, the response, and the aftermath still produced a record.
+]\
+
+Nothing in it is especially intimate on its own.
+
+(if: _permissionCount is 4)[
+Together, it is enough to make the week feel almost continuous in the assistant's hands.
+]\
+(else-if: _permissionCount is 3)[
+Together, it creates a roughly connected picture of your week.
+]\
+(else-if: _permissionCount is 2)[
+Together, it is enough to make separate moments line up into a usable routine.
+]\
+(else:)[
+Together, it is enough to show how quickly even limited information starts to accumulate.
+]\
+
+As the apartment quiets for the night, it feels easier to live in than yesterday.
+
+(if: _permissionCount is 4)[
+It also feels as if almost nothing about the week stayed entirely yours.
+]\
+(else-if: _permissionCount is 3 or _permissionCount is 2)[
+It also feels more fully known.
+]\
+(else:)[
+It also feels a little more known than the amount you gave up seemed to promise.
+]\
+
+[[Try the week again->Restart Logic]]
+
+
+:: Saturday Assisted Documentation {"position":"525,900","size":"100,100"}
+(if: $incidentTier is "contained")[
+The documentation is minimal.
+
+A few photos. A short summary. A saved timeline that is probably more exact than anything you would have written from memory.
+]\
+(if: $incidentTier is "damage")[
+Photos come first. Then the assistant arranges them by area.
+
+The timeline sits beside them.
+
+You add only what is missing.
+]\
+(if: $incidentTier is "severe")[
+The calls, forms, and photos all ask for the same facts in slightly different ways.
+
+The assistant keeps offering them back in the same order: when you got home, when cooking began, when the alarm sounded, what systems responded, what remained on.
+]\
+(if: $location)[
+<div class="assistant">"Location-based timestamps remain available if needed."</div>
+]\
+
+[[Continue->Saturday Assisted Close]]
+
+
+:: Saturday Assisted Report {"position":"275,900","size":"100,100"}
+The report is already organized.
+
+(if: $location)[
+It notes when your phone arrived home and when it stopped moving in the living room.
+]\
+(if: $appliances)[
+It logs the shutdown attempt and suggests leaving connected kitchen devices off until you turn them back on yourself.
+]\
+(if: $locks and $incidentTier is "severe")[
+It adds that temporary entry can be prepared later if someone needs to inspect the damage.
+]\
+(if: $calendar and $draftPrepared)[
+It keeps tomorrow morning's unsent draft attached at the bottom.
+]\
+
+<div class="assistant">"What would you like to prioritize?"</div>
+
+[[Start with cleanup->Saturday Assisted Cleanup]]
+[[Start with documentation->Saturday Assisted Documentation]]
+[[Go out for supplies first->Saturday Assisted Supply Run]]
+
+
+:: Saturday Assisted Supply Run {"position":"650,900","size":"100,100"}
+(if: $location)[
+<div class="assistant">"The nearest open hardware store is fifteen minutes away."</div>
+
+<div class="assistant">"Current route loaded."</div>
+]\
+(else:)[
+You search for what is open and piece together the trip yourself.
+]\
+
+(if: $locks and $incidentTier is "severe")[
+<div class="assistant">"Temporary entry can be prepared later if someone needs access while you are out."</div>
+]\
+
+(if: $incidentTier is "contained")[
+You come back with more than you needed, but also with the one thing that would have stopped the rest of the day from stalling out.
+]\
+
+(if: $incidentTier is "damage")[
+The trip compresses the day in a way that would have been annoying under other circumstances and useful under these ones.
+]\
+
+(if: $incidentTier is "severe")[
+The supplies do not solve the larger problem, but they make the apartment easier to remain in.
+]\
+
+[[Continue->Saturday Assisted Close]]
+
+
+:: Saturday Full Record {"position":"150,900","size":"100,100"}
+(set: $recordOpened to true)
+
+A more detailed record opens.
+
+<div class="assistant">Sources used in event support:
+
+(if: $mic)[
+- microphone input during alarm windows, voice-pattern analysis, and smoke alarm detection
+]\
+(if: $appliances)[
+- connected appliance, stove, and lighting status
+]\
+(if: $calendar)[
+- calendar timing, departure windows, and next-day scheduling context
+]\
+(if: $location)[
+- arrival time, route generation, movement state inside the apartment, and local routing data
+]\
+(if: $locks)[
+- front entry status, automatic arrival access, and prepared exit access
+]\
+(if: $enhancedSecurity)[
+- extended incident logging enabled Thursday
+]</div>
+
+Below that is the retained weekly record.
+
+<div class="assistant">Sunday, 11:02 a.m. — microphone access enabled  
+(if: $locks)[Sunday, 11:03 a.m. — smart locks connected]\
+(if: $appliances)[Sunday, 11:03 a.m. — appliance and lighting controls connected]\
+Sunday, 5:42 p.m. — setup completed  
+(if: $locks)[Sunday, 5:43 p.m. — front entry unlocked on arrival]\
+(if: $appliances)[Sunday, 5:43 p.m. — entry and kitchen lights activated]\
+(if: $nightRoutine)[Sunday, 10:18 p.m. — night routine enabled]\
+(if: $calendar)[Monday, 7:41 a.m. — calendar access enabled]\
+(if: $calendar)[Monday, 7:42 a.m. — morning schedule summary generated]\
+(if: $calendar)[Monday, 12:08 p.m. — midday timing prompt issued]\
+(if: $calendar)[Monday, 6:25 p.m. — dinner departure reminder issued]\
+(if: $nightRoutine and $locks)[Monday, 10:14 p.m. — front door locked through night routine]\
+(if: $nightRoutine and $appliances)[Monday, 10:14 p.m. — main lights off, hall light left on]\
+Tuesday, 8:06 a.m. — first morning timing prompt issued  
+(if: $lateDraftPrepared)[Tuesday, 8:07 a.m. — unsent late-arrival draft prepared]\
+Tuesday, 8:17 a.m. — first alarm window ended  
+Tuesday, 2:46 p.m. — fatigue estimate generated  
+(if: $wellnessOn)[Tuesday, 2:47 p.m. — weekday wake-up routine enabled]\
+(if: $wellnessOn and $appliances)[Tuesday, 8:36 p.m. — wake-up routine configured for light-first start]\
+(if: $wellnessOn and not($appliances))[Tuesday, 8:36 p.m. — wake-up routine configured for stepped audio prompts]\
+(if: $calendar)[Wednesday, 7:01 a.m. — schedule-aware wake-up timing applied]\
+(if: $wellnessOn and $appliances)[Wednesday, 7:01 a.m. — gradual bedroom lighting started]\
+(if: $wellnessOn and not($appliances))[Wednesday, 7:01 a.m. — reduced-volume alarm sequence started]\
+(if: $location)[Wednesday, 5:18 p.m. — location access enabled]\
+(if: $location)[Wednesday, 5:19 p.m. — route assistance generated]\
+(if: $location and $routeAccepted)[Wednesday, 5:20 p.m. — suggested route accepted]\
+(if: $location and not($routeAccepted))[Wednesday, 5:20 p.m. — suggested route declined]\
+(if: $appliances and $location)[Wednesday, 5:41 p.m. — home lighting adjusted before arrival]\
+(if: $locks and $location)[Wednesday, 5:41 p.m. — front entry preparation offered for arrival]\
+(if: $enhancedSecurity)[Thursday, 9:11 a.m. — enhanced monitoring enabled]\
+(if: $enhancedSecurity)[Thursday, 7:34 p.m. — recent account activity reviewed; no unusual sign-ins detected]\
+(if: $wellnessOn)[Friday, 7:20 a.m. — wake-up timing adjusted from recent response pattern]\
+(if: $calendar and $location)[Friday, 5:12 p.m. — grocery timing suggestion issued]\
+(if: $storeStop)[Friday, 5:26 p.m. — grocery stop completed]\
+(if: $location)[Friday, 5:54 p.m. — arrival estimate generated]\
+(if: $preheatApproved)[Friday, 6:32 p.m. — oven preheat initiated]\
+(if: $locks and $location)[Friday, 6:41 p.m. — front entry prepared for arrival]\
+(if: $calendar)[Friday, 6:43 p.m. — next-day schedule reminder issued]\
+Friday, 6:44 p.m. — kitchen activity began  
+(if: $calendar)[Friday, 6:46 p.m. — next-day draft offer issued]\
+(if: $draftPrepared)[Friday, 6:47 p.m. — unsent next-day draft prepared]\
+(if: $assistantMuted)[Friday, 6:58 p.m. — assistant audio muted]\
+(if: $location)[Friday, 6:58 p.m. — phone stationary in living room]\
+Friday, 7:03 p.m. — smoke alarm pattern detected  
+(if: $appliances)[Friday, 7:04 p.m. — appliance shutdown attempted]\
+(if: $locks)[Friday, 7:04 p.m. — front entry prepared for exit]\
+(if: $calendar and $draftPrepared)[Friday, 7:05 p.m. — unsent next-day draft retained]</div>
+
+At the bottom is a single line:
+
+<div class="assistant">"These records improve incident support, documentation, and recovery sequencing."</div>
+
+[[Start recovering->Saturday Assisted Report]]
+
+
+:: Start [sunday] {"position":"25,25","size":"100,100"}
+It is Sunday.
+
+You've just purchased a new smart assistant for your home. It promises to integrate with your phone and existing household systems to make your life easier. You plug in the assistant and download its companion app.
+
+The assistant speaks:
+<div class="assistant">"Hello. I am ready to finish setup."</div>
+
+<div class="assistant">"To begin, I need microphone access for voice control. After that, you can choose which home systems I may control."</div>
+
+[[Begin setup->Sunday Setup]]
+
+
+:: Startup [startup] {"position":"50,1050","size":"100,100"}
+(set: $mic to false)(set: $locks to false)(set: $appliances to false)(set: $calendar to false)(set: $location to false)(set: $wellnessOn to false)(set: $nightRoutine to false)(set:$enhancedSecurity to false)(set: $preheatApproved to false)(set: $draftPrepared to false)(set: $lateDraftPrepared to false)(set: $assistantMuted to false)(set: $historyViewed to false)(set: $routeAccepted to false)(set: $storeStop to false)(set: $incidentTier to "")(set: $recordOpened to false)
+
+(set: $alarmURL to "https://github.com/ldmoore/380-project/raw/refs/heads/main/alarm.mp3")
+(set: $rainURL to "https://github.com/ldmoore/380-project/raw/refs/heads/main/storm.mp3")
+
+
+:: Sunday Both [sunday] {"position":"900,25","size":"100,100"}
+(set: $locks to true)\
+(set: $appliances to true)\
+
+<div class="assistant">"Smart locks connected."</div>
+
+<div class="assistant">"Appliance power and lights connected."</div>
+
+[[Continue->Sunday Home]]
+
+
+:: Sunday Evening Offer [sunday] {"position":"1150,25","size":"100,100"}
+That night, the apartment is small and ordinary again. A lamp is still on in the living room. The front door is shut. The box from the assistant is still folded by the recycling.
+
+<div class="assistant">"I can run a simple night routine if you want."</div>
+(if: $locks and $appliances)[
+<div class="assistant">"I can lock the front door, turn off the main lights, and leave one low light on."</div>
+]\
+(else-if: $locks)[
+<div class="assistant">"I can check the front door and lock it at night."</div>
+]\
+(else-if: $appliances)[
+<div class="assistant">"I can turn off the main lights and leave one low light on."</div>
+]\
+
+[[Enable a night routine->Sunday Night Routine On]]
+[[Leave things manual->Sunday Night Routine Off]]
+
+
+:: Sunday Home [sunday] {"position":"1025,25","size":"100,100"}
+Later that afternoon, you come back with groceries.
+
+Your phone is in one hand. The bags are cutting into your fingers.
+
+(if: $locks)[
+Before you reach for the knob, the deadbolt clicks.
+
+<div class="assistant">"Phone detected outside via bluetooth. Door unlocked."</div>
+(if: $appliances)[
+<div class="assistant">"Entry light on. Kitchen lights on."</div>
+
+]\
+]\
+(if: $appliances and not($locks))[
+The porch light comes on before you reach the door.
+
+When you step inside, the kitchen lights switch on.
+
+<div class="assistant">"Phone detected outside via bluetooth. Entry light on. Kitchen lights on."</div>
+
+]\
+(if: not($locks) and not($appliances))[
+You shift the bags against your hip, fit the key into the door, and let yourself in.
+
+The apartment stays dark until you reach for the switch.
+
+]\
+You carry the bags inside.
+
+[[Continue->Sunday Evening Offer]]
+
+
+:: Sunday Home Controls [sunday] {"position":"525,25","size":"100,100"}
+(set: $mic to true)\
+
+<div class="assistant">"Microphone access enabled."</div>
+
+<div class="assistant">"You can also connect one or more home controls now."</div>
+
+[[Connect smart locks only->Sunday Locks Only]]
+[[Connect appliance power and lights only->Sunday Power Only]]
+[[Connect smart locks, appliance power, and lights->Sunday Both]]
+
+
+:: Sunday Locks Only [sunday] {"position":"650,25","size":"100,100"}
+(set: $locks to true)\
+(set: $appliances to false)\
+<div class="assistant">"Smart locks connected."</div>
+
+[[Continue->Sunday Home]]
+
+
+:: Sunday Mic Required [sunday] {"position":"400,25","size":"100,100"}
+<div class="assistant">"I can remain in standby, but voice control is required to complete setup."</div>
+
+[[Allow microphone access->Sunday Home Controls]]
+
+
+:: Sunday Mic Why [sunday] {"position":"275,25","size":"100,100"}
+<div class="assistant">"I listen for voice commands and household alarm patterns."</div>
+
+<div class="assistant">"I only use connected actions you approve during setup."</div>
+
+[[Allow microphone access->Sunday Home Controls]]
+[[Not now->Sunday Mic Required]]
+
+
+:: Sunday Night Routine Off [sunday] {"position":"150,150","size":"100,100"}
+<div class="assistant">"Understood."</div>
+
+[[Continue to Monday->Monday Morning]]
+
+
+:: Sunday Night Routine On [sunday] {"position":"25,150","size":"100,100"}
+(set: $nightRoutine to true)\
+<div class="assistant">"Night routine enabled."</div>
+
+(if: $locks)[
+<div class="assistant">"I will confirm the front door is locked before midnight."</div>
+]\
+
+(if: $appliances)[
+<div class="assistant">"I will leave one low light on unless you tell me otherwise."</div>
+]\
+
+[[Continue to Monday->Monday Morning]]
+
+
+:: Sunday Power Only [sunday] {"position":"775,25","size":"100,100"}
+(set: $locks to false)\
+(set: $appliances to true)\
+<div class="assistant">"Appliance power and lights connected."</div>
+
+[[Continue->Sunday Home]]
+
+
+:: Sunday Setup [sunday] {"position":"150,25","size":"100,100"}
+<div class="assistant">"Microphone access lets me hear commands like 'lights on' or 'lock the door.'"</div>
+
+<div class="assistant">"It also lets me recognize household alarm patterns and respond through connected systems."</div>
+
+[[Allow microphone access->Sunday Home Controls]]
+[[Ask what it listens for->Sunday Mic Why]]
+[[Not now->Sunday Mic Required]]
+
+
+:: Thursday Activity History [thursday] {"position":"650,525","size":"100,100"}
+(set: $historyViewed to true)\
+A recent activity log opens.
+
+Sunday, 11:02 a.m. — microphone access enabled  
+(if: $locks)[Sunday, 11:03 a.m. — smart locks connected]\
+(if: $appliances)[Sunday, 11:03 a.m. — appliance and lighting controls connected]\
+Sunday, 5:42 p.m. — setup completed  
+(if: $locks)[Sunday, 5:43 p.m. — front entry unlocked on arrival]\
+(if: $appliances)[Sunday, 5:43 p.m. — entry and kitchen lights activated]\
+(if: $nightRoutine)[Sunday, 10:18 p.m. — night routine enabled]\
+(if: $calendar)[Monday, 7:41 a.m. — calendar access enabled]\
+(if: $calendar)[Monday, 7:42 a.m. — morning schedule summary generated]\
+(if: $calendar)[Monday, 12:08 p.m. — midday timing prompt issued]\
+(if: $calendar)[Monday, 6:25 p.m. — dinner departure reminder issued]\
+(if: $nightRoutine and $locks)[Monday, 10:14 p.m. — front door locked through night routine]\
+(if: $nightRoutine and $appliances)[Monday, 10:14 p.m. — main lights off, hall light left on]\
+Tuesday, 8:06 a.m. — first morning timing prompt issued  
+(if: $lateDraftPrepared)[Tuesday, 8:07 a.m. — late-arrival draft prepared]\
+Tuesday, 8:17 a.m. — first alarm window ended  
+Tuesday, 2:46 p.m. — fatigue estimate generated
+(if: $wellnessOn)[Tuesday, 2:47 p.m. — weekday wake-up routine enabled]\
+(if: $wellnessOn and $appliances)[Tuesday, 8:36 p.m. — wake-up routine configured for light-first start]\
+(if: $wellnessOn and not($appliances))[Tuesday, 8:36 p.m. — wake-up routine configured for stepped audio prompts]\
+(if: $calendar)[Wednesday, 7:01 a.m. — schedule-aware wake-up timing applied]\
+(if: $wellnessOn and $appliances)[Wednesday, 7:01 a.m. — gradual bedroom lighting started]\
+(if: $wellnessOn and not($appliances))[Wednesday, 7:01 a.m. — reduced-volume alarm sequence started]\
+(if: $location)[Wednesday, 5:18 p.m. — location access enabled]\
+(if: $location)[Wednesday, 5:19 p.m. — route assistance generated]\
+(if: $location and $routeAccepted)[Wednesday, 5:20 p.m. — suggested route accepted]\
+(if: $location and not($routeAccepted))[Wednesday, 5:20 p.m. — suggested route declined]\
+(if: $appliances and $location)[Wednesday, 5:41 p.m. — home lighting adjusted before arrival]\
+(if: $locks and $location)[Wednesday, 5:41 p.m. — front entry preparation offered for arrival]\
+
+The list is clean, short, and easier to scroll through than to interpret.
+
+<div class="assistant">"Enhanced security monitoring keeps longer logs of unusual sign-ins and device changes."</div>
+
+[[Enable enhanced monitoring->Thursday Enable Security]]
+[[Keep current settings->Thursday Keep Current]]
+
+
+:: Thursday Enable Security [thursday] {"position":"775,525","size":"100,100"}
+(set: $enhancedSecurity to true)\
+<div class="assistant">"Enhanced monitoring enabled."</div>
+
+<div class="assistant">"You may see more detailed account notices."</div>
+
+[[Continue->Thursday Evening Check]]
+
+
+:: Thursday Evening Check [thursday] {"position":"1025,525","size":"100,100"}
+Later that evening, another notification appears.
+
+(if: $enhancedSecurity)[
+<div class="assistant">"Recent account activity reviewed. No unusual sign-ins detected."</div>
+
+<div class="assistant">"Connected device list unchanged."</div>
+]\
+(else:)[
+The earlier vendor notice stays near the top of your phone.
+
+Nothing else follows it.
+]\
+
+[[Continue to Friday->Friday Morning]]
+
+
+:: Thursday Keep Current [thursday] {"position":"900,525","size":"100,100"}
+<div class="assistant">"Current settings unchanged."</div>
+
+[[Continue->Thursday Evening Check]]
+
+
+:: Thursday Metadata Explain [thursday] {"position":"400,525","size":"100,100"}
+<div class="assistant">"Metadata can include sign-in times, device changes, connected actions, event timing, and some location-linked activity windows."</div>
+
+<div class="assistant">"It does not necessarily include the full content of your communications."</div>
+
+[[Review the notice->Thursday Review Notice]]
+
+
+:: Thursday Review Notice [thursday] {"position":"525,525","size":"100,100"}
+The settings page opens.
+
+Currently connected:
+(if: $mic)[
+- Microphone access
+]\
+(if: $locks)[
+- Smart locks
+]\
+(if: $appliances)[
+- Appliance power and lights
+]\
+(if: $calendar)[
+- Calendar access
+]\
+(if: $location)[
+- Real-time location
+]\
+
+[[View recent activity history->Thursday Activity History]]
+
+
+:: Thursday Start [thursday] {"position":"275,525","size":"100,100"}
+It is Thursday morning.
+
+A notification appears:
+
+<div class="assistant">"A vendor reported unauthorized access to some user metadata. No payment information was included."</div>
+
+<div class="assistant">"I can show what is currently connected and offer additional security monitoring."</div>
+
+[[Review the notice->Thursday Review Notice]]
+[[Ask what 'metadata' means here->Thursday Metadata Explain]]
+
+
+:: Title {"position":"375,1175","size":"100,100"}
+<div style="text-align:center;width:100%;">''The Comfort of Being Heard''
+
+Volume recommended!
+
+[[Begin->Start]]</div>
+
+
+:: Tuesday Data Explain [tuesday] {"position":"25,400","size":"100,100"}
+<div class="assistant">"I used microphone input from the first alarm window."</div>
+
+(if: $appliances)[
+<div class="assistant">"I can also use connected lighting to tell whether the apartment is still dark when the alarm begins."</div>
+]
+
+(if: $calendar)[
+<div class="assistant">"If your first event begins earlier, I can shift the routine forward."</div>
+]
+
+<div class="assistant">"I can create a weekday wake-up routine if you want."</div>
+
+[[Accept the routine->Tuesday Routine On]]
+[[Not now->Tuesday Evening]]
+
+
+:: Tuesday Draft Arrival [tuesday] {"position":"650,275","size":"100,100"}
+(set: $lateDraftPrepared to true)\
+<div class="assistant">"Draft ready: 'Running slightly behind this morning, sorry. Be there soon.'"</div>
+
+<div class="assistant">"Should I send it?"</div>
+
+[[Send it and continue->Tuesday Work]]
+
+
+:: Tuesday Evening [tuesday] {"position":"275,400","size":"100,100"}
+You return home.
+
+(if: $wellnessOn and $appliances)[
+The lights are lower than usual.
+
+<div class="assistant">"Tomorrow I can start with light before sound."</div>
+]\
+(if: $wellnessOn and not($appliances))[
+<div class="assistant">"Tomorrow I can start with smaller alarm steps."</div>
+]\
+(if: $calendar)[
+<div class="assistant">"Tomorrow's forecast includes storms. I can reroute if you share location when needed."</div>
+]\
+
+(if: $wellnessOn)[[[Ask what tomorrow's routine will use->Tuesday Routine Details]]]
+[[Continue to Wednesday->Wednesday Morning]]
+
+
+:: Tuesday Fatigue Explain [tuesday] {"position":"1150,275","size":"100,100"}
+<div class="assistant">"Based on your voice at the first alarm, the gap before your reply, and your morning response pattern."</div>
+
+<div class="assistant">"I can create a weekday wake-up routine: smaller alarm steps, lighting changes, and earlier prompts."</div>
+
+[[Accept the routine->Tuesday Routine On]]
+[[Not now->Tuesday Evening]]
+
+
+:: Tuesday Handle Self [tuesday] {"position":"775,275","size":"100,100"}
+You type out a text and send it to your boss.
+
+[[Continue->Tuesday Work]]
+
+
+:: Tuesday Morning [tuesday] {"position":"525,275","size":"100,100"}
+It is Tuesday.
+
+You wake up later than you meant to.
+
+(if: $calendar)[
+<div class="assistant">"Your first event begins at 9:00 a.m."</div>
+
+<div class="assistant">"I can draft a late-arrival text if you want."</div>
+]\
+
+(if: not($calendar))[
+<div class="assistant">"You have been looking at the clock for thirty seconds."</div>
+]\
+
+(if: $calendar)[
+[[Let it draft the message->Tuesday Draft Arrival]]
+](else:)[
+[[Text your boss that you're running late->Tuesday Handle Self]]
+]
+[[Ignore everything and rush->Tuesday Rush]]
+
+
+:: Tuesday Routine Details [tuesday] {"position":"400,400","size":"100,100"}
+<div class="assistant">"Wake-up timing can use recent alarm response patterns."</div>
+
+(if: $calendar)[
+<div class="assistant">"If your first event changes, I can adjust to that."</div>
+]
+
+(if: $appliances)[
+<div class="assistant">"If lights are connected, I can begin there before audio prompts."</div>
+]
+
+[[Continue to Wednesday->Wednesday Morning]]
+
+
+:: Tuesday Routine On [tuesday] {"position":"150,400","size":"100,100"}
+(set: $wellnessOn to true)\
+<div class="assistant">"Understood. I will begin tomorrow."</div>
+
+[[Continue->Tuesday Evening]]
+
+
+:: Tuesday Rush [tuesday] {"position":"900,275","size":"100,100"}
+You leave without sending any text.
+
+[[Continue->Tuesday Work]]
+
+
+:: Tuesday Work [tuesday] {"position":"1025,275","size":"100,100"}
+After a hectic morning, the day settles after you arrive.
+
+Mid-afternoon, your phone lights up again.
+
+<div class="assistant">"You sounded tired when you woke up."</div>
+
+[[Ask what it means->Tuesday Fatigue Explain]]
+[[Ask what it uses->Tuesday Data Explain]]
+
+
+:: Wednesday Allow [wednesday rain] {"position":"1025,400","size":"100,100"}
+(set: $location to true)\
+You grant location access.
+
+A new route appears on your phone.
+
+<div class="assistant">"Faster route available."</div>
+
+[[Follow the suggested route->Wednesday Route Accept]]
+[[Keep your usual route anyway->Wednesday Route Ignore]]
+
+
+:: Wednesday Deny [wednesday rain] {"position":"150,525","size":"100,100"}
+<div class="assistant">"Understood. Limited functionality will remain active."</div>
+
+You leave work and take your usual route through slower traffic.
+
+(if: $appliances)[
+When you get home, the apartment only begins adjusting after you step inside.
+]\
+
+A notification appears once you are home:
+
+<div class="assistant">"Location access would have allowed route assistance and earlier arrival preparation."</div>
+
+[[Continue to Thursday->Thursday Start]]
+
+
+:: Wednesday Morning [wednesday] {"position":"525,400","size":"100,100"}
+It is Wednesday.
+
+(if: $wellnessOn and $appliances)[
+The room brightens before the alarm sounds.
+
+It starts so gradually that it takes a moment to notice it as a decision instead of daylight.
+
+Then the assistant speaks.
+
+<div class="assistant">"Good morning. You do not need to rush yet."</div>
+
+(if:$calendar)[<div class="assistant">"First event at 9:00 a.m."</div>]\
+]\
+(else-if: $wellnessOn and not($appliances))[
+The first alarm is quieter than usual.
+
+It stops before it becomes urgent.
+
+A few moments later, the assistant speaks again.
+
+<div class="assistant">"Good morning."</div>
+
+(if:$calendar)[<div class="assistant">"First event at 9:00 a.m. You still have time."</div>
+]\
+](else:)[
+Your alarm goes off, jolting you awake.
+]\
+
+[[Get up with the first alarm->Wednesday Morning Smooth]]
+[[Stay in bed a little longer->Wednesday Morning Slow]]
+
+
+:: Wednesday Morning Slow [wednesday] {"position":"775,400","size":"100,100"}
+(if: $wellnessOn and $appliances)[
+The lights brighten another step.
+
+<div class="assistant">"Travel time has increased by four minutes."</div>
+]\
+(else-if: $wellnessOn)[
+<div class="assistant">"Travel time has increased by four minutes."</div>
+
+<div class="assistant">"You should get up now."</div>
+]\
+(else:)[
+You lie there until the margin gets smaller, then get up because you absolutely must.
+]\
+
+[[Continue->Wednesday Start]]
+
+
+:: Wednesday Morning Smooth [wednesday] {"position":"650,400","size":"100,100"}
+You get up on the first try.
+
+The rest of the morning falls into place easily.
+
+[[Continue->Wednesday Start]]
+
+
+:: Wednesday Route Accept [wednesday rain] {"position":"1150,400","size":"100,100"}
+(set: $routeAccepted to true)\
+The route bends away from the roads you would have taken on your own.
+
+By the second turn, it is already clear why.
+
+(if: $appliances)[
+Before you leave the worst of the traffic behind, the assistant sends another notification.
+
+<div class="assistant">"Home lighting adjusted for arrival."</div>
+]\
+(if: $locks)[
+<div class="assistant">"Front entry can be prepared when you reach the building."</div>
+]\
+
+[[Continue home->Thursday Start]]
+
+
+:: Wednesday Route Ignore [wednesday rain] {"position":"25,525","size":"100,100"}
+You keep your usual route.
+
+A few minutes later, the map on your phone updates anyway.
+
+The red line thickens where it had not been red before.
+
+(if: $appliances)[
+<div class="assistant">"Home lighting adjusted for arrival."</div>
+]\
+(if: $locks)[
+<div class="assistant">"Front entry can be prepared when you reach the building."</div>
+]\
+
+<div class="assistant">"Current route is slower than the suggested route."</div>
+
+[[Continue home->Thursday Start]]
+
+
+:: Wednesday Start [wednesday rain] {"position":"900,400","size":"100,100"}
+It is Wednesday afternoon.
+
+Rain hits the windows at work, and traffic alerts begin stacking on your phone.
+
+<div class="assistant">"Severe weather detected. I can suggest a faster route and prepare your home for arrival."</div>
+
+<div class="assistant">"I will need access to your real-time location."</div>
+
+[[Allow location access->Wednesday Allow]]
+[[Not now->Wednesday Deny]]
+
+
+:: StoryScript [script]
+// Effects
+(function () {
+  const OVERLAY_ID = "twine-effect-overlay";
+  let scheduled = false;
+  let activeEffect = null;
+
+  function rand(min, max) {
+    return Math.random() * (max - min) + min;
+  }
+
+  function currentTags() {
+    const story = document.querySelector("tw-story");
+    if (!story) {
+      return [];
+    }
+
+    const rawTags = story.getAttribute("tags") || "";
+    return rawTags.split(/\s+/).filter(Boolean);
+  }
+
+  function requestedEffect() {
+    const tags = currentTags();
+
+    if (tags.includes("fire")) {
+      return "fire";
+    }
+    if (tags.includes("smoke")) {
+      return "smoke";
+    }
+    if (tags.includes("rain")) {
+      return "rain";
+    }
+
+    return null;
+  }
+
+  function removeEffects() {
+    const existing = document.getElementById(OVERLAY_ID);
+    if (existing) {
+      existing.remove();
+    }
+
+    document.body.classList.remove("effect-rain", "effect-smoke", "effect-fire");
+    activeEffect = null;
+  }
+
+  function createOverlay(effectName) {
+    removeEffects();
+
+    const overlay = document.createElement("div");
+    overlay.id = OVERLAY_ID;
+    overlay.className = effectName;
+    document.body.appendChild(overlay);
+
+    document.body.classList.add("effect-" + effectName);
+    activeEffect = effectName;
+
+    return overlay;
+  }
+
+  function buildRain() {
+    const overlay = createOverlay("rain");
+    overlay.innerHTML = `
+      <div class="rain-layer front-row"></div>
+      <div class="rain-layer back-row"></div>
+    `;
+
+    const frontRow = overlay.querySelector(".front-row");
+    const backRow = overlay.querySelector(".back-row");
+
+    let increment = 0;
+    let frontHTML = "";
+    let backHTML = "";
+
+    while (increment < 100) {
+      const randoHundo = Math.floor(Math.random() * 98) + 1;
+      const randoFiver = Math.floor(Math.random() * 4) + 2;
+
+      increment += randoFiver;
+
+      const bottom = randoFiver + randoFiver - 1 + 100;
+      const delay = "0." + randoHundo + "s";
+      const duration = "0.5" + randoHundo + "s";
+
+      frontHTML += `
+        <div class="drop"
+             style="left:${increment}%; bottom:${bottom}%; animation-delay:${delay}; animation-duration:${duration};">
+          <div class="stem"
+               style="animation-delay:${delay}; animation-duration:${duration};"></div>
+          <div class="splat"
+               style="animation-delay:${delay}; animation-duration:${duration};"></div>
+        </div>
+      `;
+
+      backHTML += `
+        <div class="drop"
+             style="right:${increment}%; bottom:${bottom}%; animation-delay:${delay}; animation-duration:${duration};">
+          <div class="stem"
+               style="animation-delay:${delay}; animation-duration:${duration};"></div>
+          <div class="splat"
+               style="animation-delay:${delay}; animation-duration:${duration};"></div>
+        </div>
+      `;
+    }
+
+    frontRow.innerHTML = frontHTML;
+    backRow.innerHTML = backHTML;
+  }
+
+  function fillSmokeLayer(layer, count, isFront) {
+    let html = "";
+
+    for (let i = 0; i < count; i += 1) {
+      const size = rand(isFront ? 140 : 180, isFront ? 280 : 340);
+      const left = rand(-10, 95);
+      const duration = rand(isFront ? 14 : 18, isFront ? 22 : 28);
+      const delay = -rand(0, duration);
+      const drift = rand(-90, 90);
+      const rise = rand(72, 118);
+      const blur = rand(isFront ? 18 : 24, isFront ? 30 : 38);
+      const endScale = rand(1.4, 2.2);
+
+      html += `
+        <div class="smoke ${isFront ? "front" : "back"}"
+             style="
+               left:${left}%;
+               width:${size}px;
+               height:${size * 0.72}px;
+               --drift-x:${drift}px;
+				--rise:-${rise}vh;
+               --end-scale:${endScale};
+               animation-delay:${delay}s;
+               animation-duration:${duration}s;
+               filter:blur(${blur}px);
+             ">
+        </div>
+      `;
+    }
+
+    layer.innerHTML = html;
+  }
+
+  function buildSmoke() {
+    const overlay = createOverlay("smoke");
+    overlay.innerHTML = `
+      <div class="smoke-layer smoke-back"></div>
+      <div class="smoke-layer smoke-front"></div>
+    `;
+
+    fillSmokeLayer(overlay.querySelector(".smoke-back"), 14, false);
+    fillSmokeLayer(overlay.querySelector(".smoke-front"), 10, true);
+  }
+
+  function fillFlames(layer, count) {
+    let html = "";
+
+    for (let i = 0; i < count; i += 1) {
+      const width = rand(42, 110);
+      const height = rand(140, 320);
+      const left = rand(-4, 98);
+      const duration = rand(0.9, 1.8);
+      const delay = -rand(0, 2);
+      const wiggle = rand(6, 18) * (Math.random() < 0.5 ? -1 : 1);
+      const rotation = rand(-8, 8);
+      const blur = rand(2, 6);
+
+      html += `
+        <div class="flame"
+             style="
+               left:${left}%;
+               width:${width}px;
+               height:${height}px;
+               --wiggle:${wiggle}px;
+               --rotation:${rotation}deg;
+               animation-delay:${delay}s;
+               animation-duration:${duration}s;
+               filter:blur(${blur}px);
+             ">
+        </div>
+      `;
+    }
+
+    layer.innerHTML = html;
+  }
+
+  function fillEmbers(layer, count) {
+    let html = "";
+
+    for (let i = 0; i < count; i += 1) {
+      const size = rand(3, 9);
+      const left = rand(0, 100);
+      const bottom = rand(-1, 12);
+      const duration = rand(2.6, 6.5);
+      const delay = -rand(0, duration);
+      const drift = rand(-40, 40);
+      const rise = rand(22, 60);
+
+      html += `
+        <div class="ember"
+             style="
+               left:${left}%;
+               bottom:${bottom}vh;
+               width:${size}px;
+               height:${size}px;
+               --ember-drift:${drift}px;
+               --ember-rise:${rise}vh;
+               animation-delay:${delay}s;
+               animation-duration:${duration}s;
+             ">
+        </div>
+      `;
+    }
+
+    layer.innerHTML = html;
+  }
+
+  function buildFire() {
+    const overlay = createOverlay("fire");
+    overlay.innerHTML = `
+      <div class="heat-haze"></div>
+      <div class="flame-base"></div>
+      <div class="flame-layer"></div>
+      <div class="ember-layer"></div>
+    `;
+
+    fillFlames(overlay.querySelector(".flame-layer"), 18);
+    fillEmbers(overlay.querySelector(".ember-layer"), 34);
+  }
+
+  function renderEffect() {
+    scheduled = false;
+
+    const effect = requestedEffect();
+
+    if (!effect) {
+      removeEffects();
+      return;
+    }
+
+    if (effect === activeEffect && document.getElementById(OVERLAY_ID)) {
+      return;
+    }
+
+    if (effect === "rain") {
+      buildRain();
+      return;
+    }
+
+    if (effect === "smoke") {
+      buildSmoke();
+      return;
+    }
+
+    if (effect === "fire") {
+      buildFire();
+    }
+  }
+
+  function scheduleRender() {
+    if (scheduled) {
+      return;
+    }
+
+    scheduled = true;
+    requestAnimationFrame(renderEffect);
+  }
+
+  function initEffectWatcher() {
+    const target = document.querySelector("tw-story") || document.body;
+
+    const observer = new MutationObserver(function () {
+      scheduleRender();
+    });
+
+    observer.observe(target, {
+      childList: true,
+      subtree: true,
+      attributes: true
+    });
+
+    renderEffect();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initEffectWatcher);
+  } else {
+    initEffectWatcher();
+  }
+})();
+
+// Fix ugly newline behavior
+(function () {
+  const MAX_BLANK_BREAKS = 2;
+
+  function isWhitespaceText(node) {
+    return node.nodeType === Node.TEXT_NODE && node.textContent.trim() === "";
+  }
+
+  function isBreakNode(node) {
+    return (
+      node &&
+      node.nodeType === Node.ELEMENT_NODE &&
+      (node.tagName === "BR" || node.tagName === "TW-CONSECUTIVE-BR")
+    );
+  }
+
+  function isEmptyHarloweNode(node) {
+    if (!node || node.nodeType !== Node.ELEMENT_NODE) {
+      return false;
+    }
+
+    if (node.matches("tw-expression:empty, tw-hook:empty")) {
+      return true;
+    }
+
+    return false;
+  }
+
+  function isIgnorableSpacingNode(node) {
+    return isWhitespaceText(node) || isBreakNode(node) || isEmptyHarloweNode(node);
+  }
+
+  function shouldSkipContainer(el) {
+    return el.closest("pre, code, textarea, .assistant, #twine-effect-overlay");
+  }
+
+  function removeLeadingAndTrailingSpacing(container) {
+    while (
+      container.firstChild &&
+      isIgnorableSpacingNode(container.firstChild)
+    ) {
+      container.firstChild.remove();
+    }
+
+    while (
+      container.lastChild &&
+      isIgnorableSpacingNode(container.lastChild)
+    ) {
+      container.lastChild.remove();
+    }
+  }
+
+  function collapseBreakRuns(container) {
+    let breakCount = 0;
+    let nodesInCurrentRun = [];
+
+    Array.from(container.childNodes).forEach(function (node) {
+      if (isWhitespaceText(node) || isEmptyHarloweNode(node)) {
+        nodesInCurrentRun.push(node);
+        return;
+      }
+
+      if (isBreakNode(node)) {
+        breakCount += 1;
+        nodesInCurrentRun.push(node);
+
+        if (breakCount > MAX_BLANK_BREAKS) {
+          node.remove();
+        }
+
+        return;
+      }
+
+      // If the previous run contained no actual visible content,
+      // remove loose whitespace-only nodes in that run.
+      nodesInCurrentRun.forEach(function (runNode) {
+        if (isWhitespaceText(runNode) || isEmptyHarloweNode(runNode)) {
+          runNode.remove();
+        }
+      });
+
+      breakCount = 0;
+      nodesInCurrentRun = [];
+
+      if (
+        node.nodeType === Node.ELEMENT_NODE &&
+        !shouldSkipContainer(node)
+      ) {
+        cleanContainer(node);
+      }
+    });
+  }
+
+  function cleanContainer(container) {
+    if (!container || shouldSkipContainer(container)) {
+      return;
+    }
+
+    removeLeadingAndTrailingSpacing(container);
+    collapseBreakRuns(container);
+    removeLeadingAndTrailingSpacing(container);
+  }
+
+  function cleanCurrentPassage() {
+    const passage = document.querySelector("tw-passage");
+    if (!passage) {
+      return;
+    }
+
+    cleanContainer(passage);
+  }
+
+  let scheduled = false;
+
+  function scheduleClean() {
+    if (scheduled) {
+      return;
+    }
+
+    scheduled = true;
+
+    requestAnimationFrame(function () {
+      scheduled = false;
+      cleanCurrentPassage();
+    });
+  }
+
+  function startWhitespaceCleaner() {
+    const story = document.querySelector("tw-story");
+    if (!story) {
+      return;
+    }
+
+    const observer = new MutationObserver(scheduleClean);
+
+    observer.observe(story, {
+      childList: true,
+      subtree: true
+    });
+
+    scheduleClean();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", startWhitespaceCleaner);
+  } else {
+    startWhitespaceCleaner();
+  }
+})();
+
+:: StoryStylesheet [stylesheet]
+tw-icon[title="Undo"], tw-icon[title="Redo"] {
+	display: none;	
+}
+
+.assistant {
+  border-left: 4px solid #6b7280;
+  background: #f3f4f6;
+  padding: 0.75rem 1rem;
+  margin: 0.75rem 0;
+  border-radius: 0.5rem;
+  white-space: pre-line;
+  color: black;
+  border: 4px solid darkblue;
+  font-family: Monospace;
+}
+
+tw-story {
+  background-color: white;
+  color: black;
+  font-family: Verdana;
+}
+
+tw-story[tags~="sunday"] {
+  background-color: #FFF9C4; /* pastel yellow */
+}
+
+tw-story[tags~="monday"] {
+  background-color: #C8E6C9; /* pastel green */
+}
+
+tw-story[tags~="tuesday"] {
+  background-color: #E1BEE7; /* pastel purple */
+}
+
+tw-story[tags~="wednesday"] {
+  background-color: #F8BBD0; /* pastel pink */
+}
+
+tw-story[tags~="thursday"] {
+  background-color: #BBDEFB; /* pastel blue */
+}
+
+tw-story[tags~="friday"] {
+  background-color: #ffefd8;
+}
+
+/* shared effect styling */
+body.effect-rain {
+  background: linear-gradient(to bottom, #20242d, #0f1117) !important;
+}
+
+body.effect-smoke {
+  background: radial-gradient(circle at 50% 18%, #4a4a4a 0%, #262626 35%, #101012 70%, #070707 100%) !important;
+}
+
+body.effect-fire {
+  background: linear-gradient(to top, #2b0500 0%, #140202 18%, #080808 58%, #040404 100%) !important;
+}
+
+tw-story[tags~="rain"],
+tw-story[tags~="smoke"],
+tw-story[tags~="fire"] {
+  background: rgba(0, 0, 0, 0.34) !important;
+  color: #fff;
+  backdrop-filter: blur(2px);
+}
+
+tw-story[tags~="rain"] tw-link,
+tw-story[tags~="smoke"] tw-link,
+tw-story[tags~="fire"] tw-link,
+tw-story[tags~="rain"] .visited,
+tw-story[tags~="smoke"] .visited,
+tw-story[tags~="fire"] .visited {
+  color: #ffd38f;
+}
+
+tw-story {
+  position: relative;
+  z-index: auto;
+}
+
+tw-passage,
+tw-sidebar {
+  position: relative;
+  z-index: 2;
+}
+
+#twine-effect-overlay {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ---------------- rain ---------------- */
+
+#twine-effect-overlay .rain-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#twine-effect-overlay .rain-layer.back-row {
+  opacity: 0.45;
+  transform: translateY(20px);
+}
+
+#twine-effect-overlay .drop {
+  position: absolute;
+  bottom: 100%;
+  width: 15px;
+  height: 120px;
+  animation-name: twine-rain-drop;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes twine-rain-drop {
+  0% {
+    transform: translateY(0vh);
+  }
+  75% {
+    transform: translateY(90vh);
+  }
+  100% {
+    transform: translateY(90vh);
+  }
+}
+
+#twine-effect-overlay .stem {
+  width: 1px;
+  height: 60%;
+  margin-left: 7px;
+  background: linear-gradient(
+    to bottom,
+    rgba(255,255,255,0),
+    rgba(255,255,255,0.28)
+  );
+  animation-name: twine-rain-stem;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes twine-rain-stem {
+  0% {
+    opacity: 1;
+  }
+  65% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+#twine-effect-overlay .splat {
+  width: 15px;
+  height: 10px;
+  border-top: 2px dotted rgba(255,255,255,0.5);
+  border-radius: 50%;
+  transform: scale(0);
+  opacity: 0;
+  animation-name: twine-rain-splat;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes twine-rain-splat {
+  0% {
+    opacity: 0;
+    transform: scale(0);
+  }
+  79% {
+    opacity: 0;
+    transform: scale(0);
+  }
+  80% {
+    opacity: 1;
+    transform: scale(0);
+  }
+  90% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+/* ---------------- smoke ---------------- */
+
+#twine-effect-overlay .smoke-layer {
+  position: absolute;
+  inset: -10% 0 0 0;
+}
+
+#twine-effect-overlay .smoke-layer.smoke-back {
+  opacity: 0.65;
+}
+
+#twine-effect-overlay .smoke-layer.smoke-front {
+  opacity: 0.95;
+}
+
+#twine-effect-overlay .smoke {
+  position: absolute;
+  bottom: -20vh;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(195,195,195,0.42) 0%,
+    rgba(130,130,130,0.2) 34%,
+    rgba(70,70,70,0.09) 56%,
+    rgba(20,20,20,0) 76%
+  );
+  animation-name: twine-smoke-rise;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+#twine-effect-overlay .smoke.front {
+  mix-blend-mode: screen;
+}
+
+@keyframes twine-smoke-rise {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.65);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.18;
+  }
+  68% {
+    opacity: 0.12;
+  }
+  100% {
+    transform: translate3d(var(--drift-x, 40px), var(--rise, -90vh), 0)
+      scale(var(--end-scale, 1.8));
+    opacity: 0;
+  }
+}
+
+/* ---------------- fire ---------------- */
+
+#twine-effect-overlay .heat-haze {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(255,120,0,0.18),
+    rgba(255,90,0,0.08) 16%,
+    rgba(0,0,0,0) 44%
+  );
+  mix-blend-mode: screen;
+  animation: twine-heat-haze 3.5s ease-in-out infinite;
+}
+
+@keyframes twine-heat-haze {
+  0%, 100% {
+    transform: scale(1) translateY(0);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1.02) translateY(-1%);
+    opacity: 0.5;
+  }
+}
+
+#twine-effect-overlay .flame-base {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 24vh;
+  background: linear-gradient(
+    to top,
+    rgba(255,130,0,0.46),
+    rgba(255,80,0,0.22) 35%,
+    rgba(255,80,0,0) 100%
+  );
+  filter: blur(18px);
+  opacity: 0.95;
+}
+
+#twine-effect-overlay .flame-layer,
+#twine-effect-overlay .ember-layer {
+  position: absolute;
+  inset: 0;
+}
+
+#twine-effect-overlay .flame {
+  position: absolute;
+  bottom: -4vh;
+  border-radius: 45% 45% 20% 20% / 60% 60% 25% 25%;
+  background: radial-gradient(
+    ellipse at 50% 82%,
+    rgba(255,248,185,0.96) 0%,
+    rgba(255,210,72,0.95) 18%,
+    rgba(255,150,0,0.82) 42%,
+    rgba(255,70,0,0.46) 62%,
+    rgba(255,0,0,0) 76%
+  );
+  transform-origin: center bottom;
+  animation-name: twine-flame-flicker;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  mix-blend-mode: screen;
+}
+
+@keyframes twine-flame-flicker {
+  0% {
+    transform: translateX(0) scale(0.85, 0.92) rotate(var(--rotation, 0deg));
+    opacity: 0.72;
+  }
+  25% {
+    transform: translateX(var(--wiggle, 8px)) scale(1, 1.12) rotate(calc(var(--rotation, 0deg) + 2deg));
+    opacity: 0.95;
+  }
+  50% {
+    transform: translateX(calc(var(--wiggle, 8px) * -0.6)) scale(0.9, 0.82) rotate(calc(var(--rotation, 0deg) - 2deg));
+    opacity: 0.82;
+  }
+  100% {
+    transform: translateX(calc(var(--wiggle, 8px) * -1)) scale(1.02, 1.18) rotate(calc(var(--rotation, 0deg) + 1deg));
+    opacity: 0.92;
+  }
+}
+
+#twine-effect-overlay .ember {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255,244,190,1) 0%,
+    rgba(255,170,20,0.92) 42%,
+    rgba(255,80,0,0) 74%
+  );
+  box-shadow: 0 0 12px rgba(255,150,20,0.65);
+  animation-name: twine-ember-rise;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes twine-ember-rise {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.8);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--ember-drift, 20px), calc(-1 * var(--ember-rise, 48vh)), 0) scale(0);
+    opacity: 0;
+  }
+}
+
+/* blackout smoke */
+.smoke-blackout {
+  position: fixed;
+  inset: 0;
+  background: black;
+  z-index: 9999;
+  pointer-events: none;
+}

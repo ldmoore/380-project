@@ -379,7 +379,8 @@ tw-sidebar {
   background: black;
   z-index: 9999;
   pointer-events: none;
-}</style><script role="script" id="twine-user-script" type="text/twine-javascript">(function () {
+}</style><script role="script" id="twine-user-script" type="text/twine-javascript">// Effects
+(function () {
   const OVERLAY_ID = "twine-effect-overlay";
   let scheduled = false;
   let activeEffect = null;
@@ -666,6 +667,156 @@ tw-sidebar {
   } else {
     initEffectWatcher();
   }
+})();
+
+// Fix ugly newline behavior
+(function () {
+  const MAX_BLANK_BREAKS = 2;
+
+  function isWhitespaceText(node) {
+    return node.nodeType === Node.TEXT_NODE && node.textContent.trim() === "";
+  }
+
+  function isBreakNode(node) {
+    return (
+      node &&
+      node.nodeType === Node.ELEMENT_NODE &&
+      (node.tagName === "BR" || node.tagName === "TW-CONSECUTIVE-BR")
+    );
+  }
+
+  function isEmptyHarloweNode(node) {
+    if (!node || node.nodeType !== Node.ELEMENT_NODE) {
+      return false;
+    }
+
+    if (node.matches("tw-expression:empty, tw-hook:empty")) {
+      return true;
+    }
+
+    return false;
+  }
+
+  function isIgnorableSpacingNode(node) {
+    return isWhitespaceText(node) || isBreakNode(node) || isEmptyHarloweNode(node);
+  }
+
+  function shouldSkipContainer(el) {
+    return el.closest("pre, code, textarea, .assistant, #twine-effect-overlay");
+  }
+
+  function removeLeadingAndTrailingSpacing(container) {
+    while (
+      container.firstChild &&
+      isIgnorableSpacingNode(container.firstChild)
+    ) {
+      container.firstChild.remove();
+    }
+
+    while (
+      container.lastChild &&
+      isIgnorableSpacingNode(container.lastChild)
+    ) {
+      container.lastChild.remove();
+    }
+  }
+
+  function collapseBreakRuns(container) {
+    let breakCount = 0;
+    let nodesInCurrentRun = [];
+
+    Array.from(container.childNodes).forEach(function (node) {
+      if (isWhitespaceText(node) || isEmptyHarloweNode(node)) {
+        nodesInCurrentRun.push(node);
+        return;
+      }
+
+      if (isBreakNode(node)) {
+        breakCount += 1;
+        nodesInCurrentRun.push(node);
+
+        if (breakCount > MAX_BLANK_BREAKS) {
+          node.remove();
+        }
+
+        return;
+      }
+
+      // If the previous run contained no actual visible content,
+      // remove loose whitespace-only nodes in that run.
+      nodesInCurrentRun.forEach(function (runNode) {
+        if (isWhitespaceText(runNode) || isEmptyHarloweNode(runNode)) {
+          runNode.remove();
+        }
+      });
+
+      breakCount = 0;
+      nodesInCurrentRun = [];
+
+      if (
+        node.nodeType === Node.ELEMENT_NODE &&
+        !shouldSkipContainer(node)
+      ) {
+        cleanContainer(node);
+      }
+    });
+  }
+
+  function cleanContainer(container) {
+    if (!container || shouldSkipContainer(container)) {
+      return;
+    }
+
+    removeLeadingAndTrailingSpacing(container);
+    collapseBreakRuns(container);
+    removeLeadingAndTrailingSpacing(container);
+  }
+
+  function cleanCurrentPassage() {
+    const passage = document.querySelector("tw-passage");
+    if (!passage) {
+      return;
+    }
+
+    cleanContainer(passage);
+  }
+
+  let scheduled = false;
+
+  function scheduleClean() {
+    if (scheduled) {
+      return;
+    }
+
+    scheduled = true;
+
+    requestAnimationFrame(function () {
+      scheduled = false;
+      cleanCurrentPassage();
+    });
+  }
+
+  function startWhitespaceCleaner() {
+    const story = document.querySelector("tw-story");
+    if (!story) {
+      return;
+    }
+
+    const observer = new MutationObserver(scheduleClean);
+
+    observer.observe(story, {
+      childList: true,
+      subtree: true
+    });
+
+    scheduleClean();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", startWhitespaceCleaner);
+  } else {
+    startWhitespaceCleaner();
+  }
 })();</script><tw-tag name="sunday" color="purple"></tw-tag><tw-tag name="monday" color="blue"></tw-tag><tw-tag name="tuesday" color="orange"></tw-tag><tw-tag name="wednesday" color="green"></tw-tag><tw-tag name="thursday" color="yellow"></tw-tag><tw-tag name="friday" color="purple"></tw-tag><tw-tag name="smoke" color="blue"></tw-tag><tw-tag name="fire" color="red"></tw-tag><tw-tag name="rain" color="yellow"></tw-tag><tw-tag name="startup" color="yellow"></tw-tag><tw-tag name="header" color="blue"></tw-tag><tw-passagedata pid="1" name="Start" tags="sunday" position="25,25" size="100,100">It is Sunday.
 
 You&#39;ve just purchased a new smart assistant for your home. It promises to integrate with your phone and existing household systems to make your life easier. You plug in the assistant and download its companion app.
@@ -899,9 +1050,9 @@ You wake up later than you meant to.
 
 (if: $calendar)[
 [[Let it draft the message-&gt;Tuesday Draft Arrival]]
-](else:[
+](else:)[
 [[Text your boss that you&#39;re running late-&gt;Tuesday Handle Self]]
-])\
+]
 [[Ignore everything and rush-&gt;Tuesday Rush]]</tw-passagedata><tw-passagedata pid="26" name="Tuesday Draft Arrival" tags="tuesday" position="650,275" size="100,100">(set: $lateDraftPrepared to true)\
 &lt;div class=&quot;assistant&quot;&gt;&quot;Draft ready: &#39;Running slightly behind this morning, sorry. Be there soon.&#39;&quot;&lt;/div&gt;
 
@@ -1078,7 +1229,6 @@ A notification appears:
 &lt;div class=&quot;assistant&quot;&gt;&quot;I can show what is currently connected and offer additional security monitoring.&quot;&lt;/div&gt;
 
 [[Review the notice-&gt;Thursday Review Notice]]
-[[Close it and continue your day-&gt;Thursday Keep Current]]
 [[Ask what &#39;metadata&#39; means here-&gt;Thursday Metadata Explain]]</tw-passagedata><tw-passagedata pid="44" name="Thursday Metadata Explain" tags="thursday" position="400,525" size="100,100">&lt;div class=&quot;assistant&quot;&gt;&quot;Metadata can include sign-in times, device changes, connected actions, event timing, and some location-linked activity windows.&quot;&lt;/div&gt;
 
 &lt;div class=&quot;assistant&quot;&gt;&quot;It does not necessarily include the full content of your communications.&quot;&lt;/div&gt;
