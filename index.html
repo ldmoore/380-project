@@ -1439,10 +1439,7 @@ Your phone is charging in the kitchen.
 [[Mute the assistant-&gt;Friday Mute Then Doze]]</tw-passagedata><tw-passagedata pid="62" name="Friday Mute Then Doze" tags="friday" position="150,775" size="100,100">(set: $assistantMuted to true)\
 The room goes quiet.
 
-[[Close your eyes-&gt;Friday Doze]]</tw-passagedata><tw-passagedata pid="63" name="Friday Doze" tags="smoke" position="275,775" size="100,100">
-(after: 3s)[
-(t8n: &quot;dissolve&quot;) + (t8n-time: 2s)[
-Time passes.
+[[Close your eyes-&gt;Friday Doze]]</tw-passagedata><tw-passagedata pid="63" name="Friday Doze" tags="smoke" position="275,775" size="100,100">Time passes.
 
 Something sharp cuts through your sleep: a beep, then another.
 
@@ -1453,8 +1450,6 @@ There is a smell in the room now.
 ]\
 (else:)[
 [[Get up-&gt;Friday Fire Assisted]]
-]
-]
 ]</tw-passagedata><tw-passagedata pid="64" name="Friday Fire Assisted" tags="fire" position="400,775" size="100,100">&lt;div class=&quot;assistant&quot;&gt;&quot;Smoke alarm pattern detected in the kitchen.&quot;&lt;/div&gt;
 
 (if: $appliances)[
@@ -1887,8 +1882,12 @@ console.log(_alarmHere, _rainHere)
   if (_alarmHere || _rainHere) {
     audio.play().catch(() =&gt; {});
   } else {
-    audio.pause();
-    audio.currentTime = 0;
+    const allMedia = document.querySelectorAll(&#39;audio, video&#39;);
+
+allMedia.forEach(media =&gt; {
+    media.pause();        // Stops the sound
+    media.currentTime = 0; // Resets playhead to the start
+});
   }
 })();
 &lt;/script&gt;</tw-passagedata><tw-passagedata pid="81" name="Title" tags="" position="375,1175" size="100,100">&lt;div style=&quot;text-align:center;width:100%;&quot;&gt;&#39;&#39;The Comfort of Being Heard&#39;&#39;

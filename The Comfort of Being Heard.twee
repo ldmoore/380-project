@@ -47,8 +47,12 @@ console.log(_alarmHere, _rainHere)
   if (_alarmHere || _rainHere) {
     audio.play().catch(() => {});
   } else {
-    audio.pause();
-    audio.currentTime = 0;
+    const allMedia = document.querySelectorAll('audio, video');
+
+allMedia.forEach(media => {
+    media.pause();        // Stops the sound
+    media.currentTime = 0; // Resets playhead to the start
+});
   }
 })();
 </script>
@@ -110,9 +114,6 @@ The assistant speaks from the other room.
 
 
 :: Friday Doze [smoke] {"position":"275,775","size":"100,100"}
-
-(after: 3s)[
-(t8n: "dissolve") + (t8n-time: 2s)[
 Time passes.
 
 Something sharp cuts through your sleep: a beep, then another.
@@ -124,8 +125,6 @@ There is a smell in the room now.
 ]\
 (else:)[
 [[Get up->Friday Fire Assisted]]
-]
-]
 ]
 
 
